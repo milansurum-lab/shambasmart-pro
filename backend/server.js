@@ -1,22 +1,20 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const { Pool } = require('pg');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-const JWT_SECRET = process.env.JWT_SECRET || 'shambasmart_pro_secret_2026';
-
-// Connects to PostgreSQL when DATABASE_URL is set, or runs local in-memory store for instant testing
+const isLocal = process.env.DATABASE_URL?.includes('localhost') || process.env.DATABASE_URL?.includes('127.0.0.1');
 const pool = process.env.DATABASE_URL
-  ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } })
+  ? new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: isLocal ? false : { rejectUnauthorized: false }
+    })
   : null;
 
-const demoFarmers = [];
 const demoRecords = [
   { id: 1, category: 'Dairy', title: 'Friesian Cow #DC-01', metric_value: 24.5, unit: 'Liters', revenue_kes: 1470, expense_kes: 350, notes: 'Morning & evening milking' },
   { id: 2, category: 'Goats & Sheep', title: 'Dorper & Galla Flock (#GS-14)', metric_value: 18, unit: 'Head', revenue_kes: 8500, expense_kes: 1200, notes: 'Dewormed & sold 1 mature wether' },
