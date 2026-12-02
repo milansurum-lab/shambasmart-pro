@@ -1,0 +1,4 @@
+node_modules/
+.env
+mobile_app/build/
+mobile_app/.dart_tool/
